@@ -38,11 +38,11 @@ for (const r of data.slice(0, 30)) {
 
 const cutoff = Date.now() - 3 * 3600 * 1000;   // vynechat zápasy, které už skončily
 const events = data
-  .filter(r => r.event && r.event.enabled !== false)
+  .filter(r => r.event)   // pozn.: Enigoo vrací enabled=false i u akcí v prodeji, proto se podle něj nefiltruje
   .filter(r => !r.event.startTime || isNaN(Date.parse(r.event.startTime)) || Date.parse(r.event.startTime) >= cutoff)
   .map(({ event: e, capacity: c = {} }) => ({
     id: e.id, name: e.name, startTime: e.startTime ?? null,
-    available: c.available ?? null, total: c.total ?? null, sold: c.sold ?? null, labels: e.labels ?? [],
+    available: c.available ?? null, total: c.total ?? null, sold: c.sold ?? null, enabled: e.enabled ?? null, labels: e.labels ?? [],
   }))
   .sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)));
 
