@@ -28,7 +28,13 @@ if (!evRes.ok) {
   if (evRes.status === 403) console.error('403 = chybí scope events.list, nebo Enigoo omezuje přístup podle IP adresy.');
   process.exit(1);
 }
-const { data = [] } = await evRes.json();
+const body = await evRes.json();
+const data = Array.isArray(body.data) ? body.data : [];
+console.log(`Enigoo vrátilo ${data.length} akcí` + (Array.isArray(body.data) ? '' : `; klíče odpovědi: ${Object.keys(body).join(', ')}`));
+for (const r of data.slice(0, 30)) {
+  const e = r.event || {}, c = r.capacity || {};
+  console.log(`  #${e.id} ${e.name} | start ${e.startTime} | enabled ${e.enabled} | volno ${c.available}/${c.total}`);
+}
 
 const cutoff = Date.now() - 3 * 3600 * 1000;   // vynechat zápasy, které už skončily
 const events = data
