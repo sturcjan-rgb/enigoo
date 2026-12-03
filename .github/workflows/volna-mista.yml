@@ -1,0 +1,41 @@
+name: Volná místa z Enigoo
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # GitHub to spouští zhruba každých 5–15 minut
+  workflow_dispatch:         # ruční spuštění tlačítkem "Run workflow"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Stáhnout data z Enigoo
+        run: node fetch-events.mjs
+        env:
+          ENIGOO_CLIENT_ID: ${{ secrets.ENIGOO_CLIENT_ID }}
+          ENIGOO_CLIENT_SECRET: ${{ secrets.ENIGOO_CLIENT_SECRET }}
+          ENIGOO_CHANNEL: ${{ vars.ENIGOO_CHANNEL }}
+      - name: Přidat widget
+        run: cp volna-mista.js public/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v4
